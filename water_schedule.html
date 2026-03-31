@@ -1,0 +1,756 @@
+<!-- water_schedule.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Water Schedule - Shamba Irrigation Scheduler</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(46, 125, 50, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4b5563;
+            font-weight: 600;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #2e7d32;
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        .logout-link {
+            color: #dc2626 !important;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-header p {
+            position: relative;
+            z-index: 1;
+            opacity: 0.9;
+        }
+
+        .schedule-container {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 2rem;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-group label i {
+            color: #2e7d32;
+            margin-right: 0.5rem;
+        }
+
+        .form-group input, .form-group select {
+            padding: 0.875rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 4px rgba(46, 125, 50, 0.1);
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            padding: 0.5rem 0;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(46, 125, 50, 0.4);
+        }
+
+        .results-card {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1);
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .results-header h3 {
+            color: #2e7d32;
+            font-size: 1.3rem;
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #f9fafb, #ffffff);
+            padding: 1rem;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+
+        .summary-card .value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2e7d32;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 0.875rem;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 0.875rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            display: inline-block;
+            font-weight: 500;
+        }
+
+        .status-water {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status-optimal {
+            background: #dcfce7;
+            color: #2e7d32;
+        }
+
+        .recommendations {
+            background: linear-gradient(135deg, #fef9e3, #fef3c7);
+            padding: 1.25rem;
+            border-radius: 16px;
+            margin-top: 1rem;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .recommendations strong {
+            color: #d97706;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .schedule-container {
+                padding: 1rem;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+            .nav-links {
+                display: none;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            th, td {
+                padding: 0.5rem;
+                font-size: 0.875rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                <span>Shamba Irrigation Scheduler</span>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="water_schedule.html" class="active">Water Schedule</a>
+                <a href="crop_care.html">Crop Care</a>
+                <a href="forecast.html">Forecast</a>
+                <a href="reports.html">Reports</a>
+                <a href="smart.html">Smart Agriculture</a>
+                <a href="#" id="logoutBtn" class="logout-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1><i class="fas fa-calendar-alt"></i> Water Schedule Generator</h1>
+        <p>Get your personalized 7-day irrigation plan based on weather data and crop needs</p>
+    </div>
+
+    <div class="schedule-container">
+        <div class="form-card">
+            <form id="irrigationForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label><i class="fas fa-seedling"></i> Crop Type</label>
+                        <select id="cropType" required>
+                            <option value="">Select Crop</option>
+                            <option value="maize">🌽 Maize (Mahindi)</option>
+                            <option value="beans">🫘 Beans (Maharagwe)</option>
+                            <option value="tea">🍃 Tea (Chai)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-vector-square"></i> Farm Size (acres)</label>
+                        <input type="number" id="farmSize" step="0.1" placeholder="e.g., 2.5" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> Location</label>
+                        <select id="location" required>
+                            <option value="">Select Ward</option>
+                            <option value="Central">Central Ward</option>
+                            <option value="Kangari">Kangari</option>
+                            <option value="Kiriaini">Kiriaini</option>
+                            <option value="Makutano">Makutano</option>
+                            <option value="Kiharu">Kiharu</option>
+                            <option value="Kandara">Kandara</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-mountain"></i> Soil Type</label>
+                        <select id="soilType" required>
+                            <option value="">Select Soil Type</option>
+                            <option value="clay">Clay (Heavy) - Holds water well</option>
+                            <option value="loam">Loam (Ideal) - Best water retention</option>
+                            <option value="sandy">Sandy (Light) - Drains quickly</option>
+                            <option value="silt">Silt (Fertile) - Good retention</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-calendar"></i> Planting Date</label>
+                        <input type="date" id="plantingDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-chart-line"></i> Growth Stage</label>
+                        <select id="growthStage" required>
+                            <option value="">Select Stage</option>
+                            <option value="initial">🌱 Initial (0-25 days) - Low water needs</option>
+                            <option value="development">🌿 Development (25-50 days) - Increasing needs</option>
+                            <option value="mid">🌾 Mid-season (50-75 days) - Peak water needs</option>
+                            <option value="late">🍂 Late season (75-100 days) - Decreasing needs</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label><i class="fas fa-water"></i> Irrigation Method</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="irrigationType" value="drip" checked> 💧 Drip (90% efficiency)</label>
+                            <label><input type="radio" name="irrigationType" value="sprinkler"> 🌊 Sprinkler (75% efficiency)</label>
+                            <label><input type="radio" name="irrigationType" value="furrow"> 🚜 Furrow (60% efficiency)</label>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-chart-line"></i> Generate Smart Schedule</button>
+            </form>
+        </div>
+        
+        <div id="results" class="results-card">
+            <div class="results-header">
+                <h3><i class="fas fa-chart-pie"></i> Your 7-Day Smart Irrigation Schedule</h3>
+                <button onclick="downloadCurrentSchedule()" class="btn-download"><i class="fas fa-download"></i> Download PDF Report</button>
+            </div>
+            <div class="summary-grid" id="summaryGrid"></div>
+            <div class="table-container">
+                <table id="scheduleTable">
+                    <thead>
+                        <tr><th>Date</th><th>Weather</th><th>Soil Moisture</th><th>Water Needed</th><th>Best Time</th><th>Duration</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="scheduleBody"></tbody>
+                </table>
+            </div>
+            <div class="recommendations" id="recommendations"></div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 Shamba Irrigation Scheduler | Powered by KMD Weather Data & FAO-56 Calculations</p>
+    </footer>
+
+    <script src="api.js"></script>
+    <script>
+        document.getElementById('plantingDate').value = new Date().toISOString().split('T')[0];
+        
+        const CROP_COEFF = {
+            maize: { initial: 0.4, development: 0.8, mid: 1.1, late: 0.9 },
+            beans: { initial: 0.3, development: 0.7, mid: 1.0, late: 0.8 },
+            tea: { initial: 0.5, development: 0.9, mid: 1.2, late: 1.0 }
+        };
+        
+        const SOIL_FACTORS = { clay: 1.2, loam: 1.0, sandy: 0.7, silt: 0.9 };
+        const IRRIG_EFF = { drip: 0.9, sprinkler: 0.75, furrow: 0.6 };
+        
+        const WEATHER = {
+            Central: { temps: [24,23,21,25,24,22,23], rain: [0,0,3.2,0,0,2.1,0.5], conditions: ['Sunny','Partly Cloudy','Light Rain','Sunny','Partly Cloudy','Cloudy','Drizzle'] },
+            Kangari: { temps: [23,22,20,24,23,21,22], rain: [0.2,0,4.1,0,0.3,2.8,0.8], conditions: ['Drizzle','Sunny','Rain','Sunny','Light Rain','Cloudy','Light Rain'] },
+            Kiriaini: { temps: [22,21,19,23,22,20,21], rain: [0.5,0.2,5.2,0,0.5,3.5,1.2], conditions: ['Light Rain','Drizzle','Heavy Rain','Sunny','Light Rain','Rain','Light Rain'] },
+            Makutano: { temps: [25,24,22,26,25,23,24], rain: [0,0,2.1,0,0,1.5,0], conditions: ['Sunny','Sunny','Light Rain','Sunny','Sunny','Cloudy','Sunny'] },
+            Kiharu: { temps: [24,23,21,25,24,22,23], rain: [0,0,2.8,0,0,1.8,0.3], conditions: ['Sunny','Partly Cloudy','Light Rain','Sunny','Sunny','Cloudy','Drizzle'] },
+            Kandara: { temps: [22,21,19,23,22,20,21], rain: [0.3,0.1,4.5,0,0.2,2.5,0.9], conditions: ['Drizzle','Partly Cloudy','Rain','Sunny','Light Rain','Rain','Light Rain'] }
+        };
+        
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        
+        let currentScheduleData = null;
+        
+        async function saveScheduleToDatabase(scheduleData, formData) {
+            const currentFarmer = JSON.parse(localStorage.getItem('currentFarmer'));
+            if (!currentFarmer) return;
+            
+            for (let i = 0; i < scheduleData.length; i++) {
+                const day = scheduleData[i];
+                await ShambaAPI.saveSchedule({
+                    farmer_id: currentFarmer.id,
+                    schedule_date: day.date,
+                    crop_type: formData.cropType,
+                    growth_stage: formData.growthStage,
+                    soil_type: formData.soilType,
+                    farm_size: formData.farmSize,
+                    location: formData.location,
+                    water_amount_liters: day.waterLiters,
+                    duration_minutes: day.duration,
+                    irrigation_time: day.time,
+                    weather_condition: day.condition,
+                    temperature: day.temp,
+                    humidity: day.humidity || 65
+                });
+            }
+        }
+        
+        document.getElementById('irrigationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const currentFarmer = JSON.parse(localStorage.getItem('currentFarmer'));
+            if (!currentFarmer) {
+                alert('Please login first');
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            const formData = {
+                cropType: document.getElementById('cropType').value,
+                farmSize: parseFloat(document.getElementById('farmSize').value),
+                location: document.getElementById('location').value,
+                soilType: document.getElementById('soilType').value,
+                growthStage: document.getElementById('growthStage').value,
+                irrigationType: document.querySelector('input[name="irrigationType"]:checked').value
+            };
+            
+            if (!formData.cropType || !formData.farmSize || !formData.location || !formData.soilType || !formData.growthStage) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            const submitBtn = this.querySelector('button');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating Schedule...';
+            
+            const kc = CROP_COEFF[formData.cropType][formData.growthStage];
+            const soilFactor = SOIL_FACTORS[formData.soilType];
+            const efficiency = IRRIG_EFF[formData.irrigationType];
+            const areaHa = formData.farmSize * 0.404686;
+            const weather = WEATHER[formData.location];
+            
+            let schedule = [], totalWater = 0, irrigDays = 0;
+            
+            for (let i = 0; i < 7; i++) {
+                const temp = weather.temps[i];
+                const rain = weather.rain[i];
+                const condition = weather.conditions[i];
+                
+                const ETo = 3 + (temp - 20) * 0.2;
+                const ETc = ETo * kc * soilFactor;
+                const effectiveRain = rain * 0.8;
+                const NIR = Math.max(0, ETc - effectiveRain);
+                const GIR = NIR / efficiency;
+                const waterLiters = Math.round(GIR * areaHa * 10000);
+                const duration = Math.max(1, Math.round(waterLiters / (formData.irrigationType === 'drip' ? 2000 : 3000) / areaHa * 60));
+                
+                let time = '06:00';
+                if (temp > 28) time = '06:00';
+                else if (temp < 20) time = '10:00';
+                else time = '07:00';
+                
+                const soilMoisture = Math.min(100, Math.max(20, Math.round(60 - (ETc * 2) + (rain * 5))));
+                const needsWater = waterLiters > 0;
+                
+                if (needsWater) {
+                    totalWater += waterLiters;
+                    irrigDays++;
+                }
+                
+                schedule.push({
+                    date: new Date(Date.now() + i * 86400000).toLocaleDateString(),
+                    day: days[i],
+                    temp: temp,
+                    rain: rain,
+                    condition: condition,
+                    waterLiters: waterLiters,
+                    duration: duration,
+                    time: time,
+                    soilMoisture: soilMoisture,
+                    needsWater: needsWater
+                });
+            }
+            
+            currentScheduleData = { schedule, formData, totalWater, irrigDays };
+            
+            document.getElementById('summaryGrid').innerHTML = `
+                <div class="summary-card"><div class="value">${Math.round(totalWater).toLocaleString()}</div><div>Total Water (L)</div></div>
+                <div class="summary-card"><div class="value">${irrigDays}</div><div>Irrigation Days</div></div>
+                <div class="summary-card"><div class="value">${formData.farmSize}</div><div>Farm Size (acres)</div></div>
+                <div class="summary-card"><div class="value">${formData.cropType.toUpperCase()}</div><div>Crop Type</div></div>
+            `;
+            
+            document.getElementById('scheduleBody').innerHTML = schedule.map(d => {
+                const weatherIcon = d.rain > 5 ? 'fa-cloud-showers-heavy' : (d.rain > 2 ? 'fa-cloud-rain' : (d.rain > 0 ? 'fa-cloud-drizzle' : 'fa-sun'));
+                const moistureColor = d.soilMoisture < 30 ? '#dc2626' : (d.soilMoisture > 70 ? '#f59e0b' : '#2e7d32');
+                return `
+                    <tr>
+                        <td><strong>${d.date}</strong><br><small>${d.day}</small></td>
+                        <td><i class="fas ${weatherIcon}"></i> ${d.temp}°C<br><small>${d.condition}</small><br>🌧️ ${d.rain} mm</td>
+                        <td>
+                            <div style="background:#e5e7eb; border-radius:10px; width:100%; height:8px;">
+                                <div style="width:${d.soilMoisture}%; background:${moistureColor}; border-radius:10px; height:8px;"></div>
+                            </div>
+                            <span style="color:${moistureColor}; font-weight:500;">${d.soilMoisture}%</span>
+                        </td>
+                        <td><strong>${d.waterLiters.toLocaleString()} L</strong></td>
+                        <td><i class="fas fa-clock"></i> ${d.time}</td>
+                        <td>${d.duration} min</td>
+                        <td><span class="status-badge ${d.needsWater ? 'status-water' : 'status-optimal'}">${d.needsWater ? '💧 Water Needed' : '✅ No Water'}</span></td>
+                    </tr>
+                `;
+            }).join('');
+            
+            let recommendations = [];
+            if (formData.soilType === 'sandy') recommendations.push('🏜️ Sandy soil detected: Water more frequently but in smaller amounts');
+            if (formData.soilType === 'clay') recommendations.push('🧱 Clay soil detected: Water deeply but less frequently to avoid waterlogging');
+            if (formData.cropType === 'maize') recommendations.push('🌽 Maize: Critical watering periods are during tasseling and silking');
+            if (formData.cropType === 'beans') recommendations.push('🫘 Beans: Avoid water stress during flowering for better pod formation');
+            if (formData.cropType === 'tea') recommendations.push('🍃 Tea: Maintain consistent soil moisture for tender leaf production');
+            if (formData.growthStage === 'mid') recommendations.push('📈 Mid-season: This is the peak water demand period. Follow schedule closely.');
+            recommendations.push('💡 Tip: Water in early morning (6-8 AM) to reduce evaporation by up to 30%');
+            recommendations.push('🌾 Apply organic mulch around plants to conserve soil moisture and suppress weeds');
+            
+            document.getElementById('recommendations').innerHTML = `<strong><i class="fas fa-lightbulb"></i> Smart Recommendations:</strong><br>• ${recommendations.join('<br>• ')}`;
+            
+            await saveScheduleToDatabase(schedule, formData);
+            
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+            
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-chart-line"></i> Generate Smart Schedule';
+        });
+        
+        function downloadCurrentSchedule() {
+            if (!currentScheduleData) {
+                alert('No schedule to download. Please generate a schedule first.');
+                return;
+            }
+            
+            const currentFarmer = JSON.parse(localStorage.getItem('currentFarmer'));
+            const { schedule, formData, totalWater, irrigDays } = currentScheduleData;
+            
+            let tableRows = '';
+            schedule.forEach(day => {
+                tableRows += `
+                    <tr>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${day.date}<br><small>${day.day}</small></td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${day.condition} ${day.temp}°C<br>Rain: ${day.rain} mm</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${day.soilMoisture}%</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${day.waterLiters.toLocaleString()} L</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${day.time}</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${day.duration} min</td>
+                        <td style="padding: 8px; border-bottom: 1px solid #ddd;">${day.needsWater ? 'Water Needed' : 'No Water'}</td>
+                    </tr>
+                `;
+            });
+            
+            const reportHtml = `<!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>Irrigation Report - ${currentFarmer.full_name}</title>
+                <style>
+                    body { font-family: 'Segoe UI', Arial, sans-serif; padding: 40px; max-width: 1200px; margin: 0 auto; }
+                    h1 { color: #2e7d32; text-align: center; border-bottom: 3px solid #2e7d32; padding-bottom: 15px; }
+                    .farmer-info { background: #f0fdf4; padding: 20px; border-radius: 15px; margin: 20px 0; border-left: 4px solid #2e7d32; }
+                    .summary { background: #e8f5e9; padding: 20px; border-radius: 15px; margin: 20px 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+                    .summary-item { text-align: center; }
+                    .summary-value { font-size: 24px; font-weight: bold; color: #2e7d32; }
+                    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                    th { background: #2e7d32; color: white; padding: 12px; text-align: left; }
+                    td { padding: 10px; border-bottom: 1px solid #ddd; }
+                    .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #ddd; color: #666; font-size: 12px; }
+                    .water-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+                    .water-needed { background: #fee2e2; color: #dc2626; }
+                    .no-water { background: #dcfce7; color: #2e7d32; }
+                </style>
+            </head>
+            <body>
+                <h1>🌱 Shamba Irrigation Scheduler - Irrigation Report</h1>
+                
+                <div class="farmer-info">
+                    <h3>Farmer Information</h3>
+                    <p><strong>Name:</strong> ${currentFarmer.full_name}</p>
+                    <p><strong>Phone:</strong> ${currentFarmer.phone}</p>
+                    <p><strong>Location:</strong> ${currentFarmer.location || formData.location}</p>
+                    <p><strong>Farm Size:</strong> ${formData.farmSize} acres</p>
+                    <p><strong>Crop:</strong> ${formData.cropType.toUpperCase()} | <strong>Soil:</strong> ${formData.soilType}</p>
+                    <p><strong>Growth Stage:</strong> ${formData.growthStage}</p>
+                    <p><strong>Irrigation Method:</strong> ${formData.irrigationType}</p>
+                    <p><strong>Generated:</strong> ${new Date().toLocaleString()}</p>
+                </div>
+                
+                <div class="summary">
+                    <div class="summary-item"><div class="summary-value">${Math.round(totalWater).toLocaleString()} L</div><div>Total Water Required</div></div>
+                    <div class="summary-item"><div class="summary-value">${irrigDays} days</div><div>Irrigation Days (out of 7)</div></div>
+                </div>
+                
+                <h3>📅 7-Day Irrigation Schedule</h3>
+                <table>
+                    <thead><tr><th>Date</th><th>Weather</th><th>Soil Moisture</th><th>Water Needed</th><th>Time</th><th>Duration</th><th>Status</th></tr></thead>
+                    <tbody>${tableRows}</tbody>
+                </table>
+                
+                <div class="footer">
+                    <p>Powered by Kenya Meteorological Department Weather Data & FAO-56 Calculations</p>
+                    <p>© 2024 Shamba Irrigation Scheduler | Murang'a County</p>
+                </div>
+            </body>
+            </html>`;
+            
+            const blob = new Blob([reportHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `irrigation_report_${currentFarmer.full_name.replace(/\s/g, '_')}_${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            alert('Report downloaded! Open the HTML file and press Ctrl+P (Cmd+P) to save as PDF.');
+        }
+        
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('currentFarmer');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

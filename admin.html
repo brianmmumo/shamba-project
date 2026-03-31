@@ -1,0 +1,639 @@
+<!-- admin.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Shamba Irrigation Scheduler</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(46, 125, 50, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4b5563;
+            font-weight: 600;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #2e7d32;
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        .logout-link {
+            color: #dc2626 !important;
+        }
+
+        .admin-container {
+            max-width: 1400px;
+            margin: 90px auto 30px;
+            padding: 2rem;
+        }
+
+        .admin-header {
+            margin-bottom: 2rem;
+        }
+
+        .admin-header h1 {
+            font-size: 2rem;
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 55px;
+            height: 55px;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #2e7d32;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2e7d32;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e5e7eb;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #6b7280;
+            transition: all 0.3s;
+            border-radius: 12px 12px 0 0;
+        }
+
+        .tab-btn:hover {
+            color: #2e7d32;
+            background: rgba(46, 125, 50, 0.05);
+        }
+
+        .tab-btn.active {
+            color: #2e7d32;
+            border-bottom: 3px solid #2e7d32;
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 24px;
+            overflow-x: auto;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: white;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            color: #4b5563;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-inactive {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-view {
+            color: #2563eb;
+        }
+
+        .btn-view:hover {
+            background: #dbeafe;
+        }
+
+        .btn-export, .btn-refresh {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+        }
+
+        .btn-refresh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .search-box {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input, .filter-select {
+            padding: 0.75rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: #2e7d32;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 28px;
+            max-width: 550px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6b7280;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            color: #dc2626;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #6b7280;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .admin-container {
+                padding: 1rem;
+                margin-top: 80px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                display: none;
+            }
+            .tabs {
+                flex-direction: column;
+            }
+            .tab-btn {
+                text-align: left;
+                border-radius: 8px;
+            }
+            .search-box {
+                flex-direction: column;
+            }
+            .search-input, .filter-select, .btn-export, .btn-refresh {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>Shamba Admin Panel</span>
+            </div>
+            <div class="nav-links">
+                <a href="admin.html" class="active">Dashboard</a>
+                <a href="index.html">Home</a>
+                <a href="#" id="logoutBtn" class="logout-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h1>
+            <p>Manage farmers, monitor irrigation schedules, and track system performance</p>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div><div class="stat-number" id="totalFarmers">--</div><div>Total Farmers</div></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-tint"></i></div><div><div class="stat-number" id="totalWater">--</div><div>Total Water (L)</div></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-calendar-alt"></i></div><div><div class="stat-number" id="totalSchedules">--</div><div>Total Schedules</div></div></div>
+            <div class="stat-card"><div class="stat-icon"><i class="fas fa-cloud-sun"></i></div><div><div class="stat-number" id="activeFarmers">--</div><div>Active Farmers</div></div></div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="farmers">👥 Farmers</button>
+            <button class="tab-btn" data-tab="schedules">📅 Irrigation Schedules</button>
+            <button class="tab-btn" data-tab="weather">🌤️ Weather Data</button>
+            <button class="tab-btn" data-tab="reports">📊 Reports & Analytics</button>
+        </div>
+
+        <div class="tab-content active" id="farmersTab">
+            <div class="search-box">
+                <input type="text" id="searchFarmers" class="search-input" placeholder="Search by name or phone...">
+                <select id="filterLocation" class="filter-select"><option value="">All Locations</option><option value="Central">Central</option><option value="Kangari">Kangari</option><option value="Kiriaini">Kiriaini</option><option value="Makutano">Makutano</option><option value="Kiharu">Kiharu</option><option value="Kandara">Kandara</option></select>
+                <button class="btn-export" onclick="exportFarmers()"><i class="fas fa-download"></i> Export CSV</button>
+                <button class="btn-refresh" onclick="loadFarmers()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+            <div class="table-container"><table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Location</th><th>Farm Size</th><th>Crop</th><th>Soil</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead><tbody id="farmersTable"><tr><td colspan="10" class="loading"><i class="fas fa-spinner fa-spin"></i> Loading farmers...</td></tr></tbody></table></div>
+        </div>
+
+        <div class="tab-content" id="schedulesTab">
+            <div class="search-box">
+                <input type="text" id="searchSchedules" class="search-input" placeholder="Search by farmer name...">
+                <button class="btn-export" onclick="exportSchedules()"><i class="fas fa-download"></i> Export CSV</button>
+                <button class="btn-refresh" onclick="loadSchedules()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+            <div class="table-container"><table><thead><tr><th>ID</th><th>Farmer</th><th>Date</th><th>Crop</th><th>Water (L)</th><th>Duration</th><th>Time</th><th>Weather</th><th>Status</th></tr></thead><tbody id="schedulesTable"><tr><td colspan="9" class="loading"><i class="fas fa-spinner fa-spin"></i> Loading schedules...</td></tr></tbody></table></div>
+        </div>
+
+        <div class="tab-content" id="weatherTab">
+            <div class="search-box">
+                <select id="filterWeatherLocation" class="filter-select"><option value="">All Locations</option><option value="Central">Central</option><option value="Kangari">Kangari</option><option value="Kiriaini">Kiriaini</option><option value="Makutano">Makutano</option><option value="Kiharu">Kiharu</option><option value="Kandara">Kandara</option></select>
+                <button class="btn-export" onclick="exportWeather()"><i class="fas fa-download"></i> Export CSV</button>
+                <button class="btn-refresh" onclick="loadWeather()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+            <div class="table-container"><table><thead><tr><th>ID</th><th>Location</th><th>Date</th><th>Temperature</th><th>Rainfall</th><th>Humidity</th><th>Condition</th></tr></thead><tbody id="weatherTable"><tr><td colspan="7" class="loading"><i class="fas fa-spinner fa-spin"></i> Loading weather data...</td></tr></tbody></table></div>
+        </div>
+
+        <div class="tab-content" id="reportsTab">
+            <div class="search-box">
+                <button class="btn-export" onclick="generateSystemReport()"><i class="fas fa-chart-line"></i> Generate System Report</button>
+                <button class="btn-export" onclick="exportAllData()" style="background: #2563eb;"><i class="fas fa-database"></i> Export All Data (JSON)</button>
+                <button class="btn-refresh" onclick="loadReportData()"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+            <div class="table-container" style="padding: 1.5rem;">
+                <h3 style="margin-bottom: 1rem; color: #2e7d32;">📊 System Summary</h3>
+                <div id="reportSummary" class="loading"><i class="fas fa-spinner fa-spin"></i> Loading report data...</div>
+                <h3 style="margin: 1.5rem 0 1rem; color: #2e7d32;">🏆 Top Farmers by Water Usage</h3>
+                <div id="topFarmersList" class="loading"><i class="fas fa-spinner fa-spin"></i> Loading leaderboard...</div>
+                <h3 style="margin: 1.5rem 0 1rem; color: #2e7d32;">🌾 Crop Distribution</h3>
+                <div id="cropDistribution" class="loading"><i class="fas fa-spinner fa-spin"></i> Loading distribution...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="farmerModal"><div class="modal-content"><span class="modal-close" onclick="closeModal()">&times;</span><h2 id="modalTitle">Farmer Details</h2><div id="modalContent"></div></div></div>
+
+    <script src="api.js"></script>
+    <script>
+        let allFarmers = [], allSchedules = [], allWeather = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardStats();
+            loadFarmers();
+            loadSchedules();
+            loadWeather();
+            loadReportData();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const tabId = btn.dataset.tab;
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(`${tabId}Tab`).classList.add('active');
+                });
+            });
+            document.getElementById('searchFarmers')?.addEventListener('input', filterFarmers);
+            document.getElementById('filterLocation')?.addEventListener('change', filterFarmers);
+            document.getElementById('searchSchedules')?.addEventListener('input', filterSchedules);
+            document.getElementById('filterWeatherLocation')?.addEventListener('change', filterWeather);
+            document.getElementById('logoutBtn')?.addEventListener('click', (e) => { e.preventDefault(); window.location.href = 'index.html'; });
+        }
+
+        async function loadDashboardStats() {
+            try {
+                const result = await ShambaAPI.getAdminStats();
+                if (result.success) {
+                    document.getElementById('totalFarmers').textContent = result.data.total_farmers || 0;
+                    document.getElementById('activeFarmers').textContent = result.data.active_farmers || 0;
+                    document.getElementById('totalSchedules').textContent = result.data.total_schedules || 0;
+                    document.getElementById('totalWater').textContent = (result.data.total_water || 0).toLocaleString();
+                }
+            } catch (error) { console.error('Error loading stats:', error); }
+        }
+
+        async function loadFarmers() {
+            try {
+                const result = await ShambaAPI.getAllFarmers();
+                if (result.success) { allFarmers = result.data; displayFarmers(allFarmers); }
+                else document.getElementById('farmersTable').innerHTML = '<tr><td colspan="10" style="text-align: center;">Error loading farmers</td></tr>';
+            } catch (error) { document.getElementById('farmersTable').innerHTML = '<tr><td colspan="10" style="text-align: center;">Error loading farmers</td></tr>'; }
+        }
+
+        function displayFarmers(farmers) {
+            const tbody = document.getElementById('farmersTable');
+            if (!farmers || farmers.length === 0) { tbody.innerHTML = '<tr><td colspan="10" style="text-align: center;">No farmers found</td></tr>'; return; }
+            tbody.innerHTML = farmers.map(f => `<tr><td>${f.id}</td><td><strong>${f.full_name || 'N/A'}</strong></td><td>${f.phone || 'N/A'}</td><td>${f.location || 'N/A'}</td><td>${f.farm_size || 0} acres</td><td>${f.crop_type || 'N/A'}</td><td>${f.soil_type || 'N/A'}</td><td><span class="status-${f.status === 'active' ? 'active' : 'inactive'}">${f.status || 'active'}</span></td><td>${f.registered_date ? new Date(f.registered_date).toLocaleDateString() : 'N/A'}</td><td><button class="btn-icon btn-view" onclick="viewFarmer(${f.id})"><i class="fas fa-eye"></i></button></td></tr>`).join('');
+        }
+
+        function filterFarmers() {
+            const search = document.getElementById('searchFarmers').value.toLowerCase();
+            const loc = document.getElementById('filterLocation').value;
+            let filtered = allFarmers.filter(f => (f.full_name?.toLowerCase().includes(search) || f.phone?.includes(search)) && (!loc || f.location === loc));
+            displayFarmers(filtered);
+        }
+
+        async function loadSchedules() {
+            try {
+                const result = await ShambaAPI.getAllSchedulesWithFarmers();
+                if (result.success) { allSchedules = result.data; displaySchedules(allSchedules); }
+                else document.getElementById('schedulesTable').innerHTML = '<tr><td colspan="9" style="text-align: center;">Error loading schedules</td></tr>';
+            } catch (error) { document.getElementById('schedulesTable').innerHTML = '<tr><td colspan="9" style="text-align: center;">Error loading schedules</td></tr>'; }
+        }
+
+        function displaySchedules(schedules) {
+            const tbody = document.getElementById('schedulesTable');
+            if (!schedules || schedules.length === 0) { tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">No schedules found</td></tr>'; return; }
+            tbody.innerHTML = schedules.map(s => `
+                <tr><td>${s.id}</td><td>${s.farmer_name || 'Unknown'}</td><td>${s.schedule_date || 'N/A'}</td><td>${s.crop_type || 'N/A'}</td><td>${(s.water_amount_liters || 0).toLocaleString()}</td><td>${s.duration_minutes || 0} min</td><td>${s.irrigation_time || '--'}</td><td>${s.weather_condition || '--'}</td><td><span class="status-active">${s.status || 'generated'}</span></td></tr>
+            `).join('');
+        }
+
+        function filterSchedules() {
+            const search = document.getElementById('searchSchedules').value.toLowerCase();
+            displaySchedules(allSchedules.filter(s => s.farmer_name?.toLowerCase().includes(search)));
+        }
+
+        async function loadWeather() {
+            try {
+                const result = await ShambaAPI.getAllWeatherData();
+                if (result.success) { allWeather = result.data; displayWeather(allWeather); }
+                else document.getElementById('weatherTable').innerHTML = '<tr><td colspan="7" style="text-align: center;">Error loading weather data</td></tr>';
+            } catch (error) { document.getElementById('weatherTable').innerHTML = '<tr><td colspan="7" style="text-align: center;">Error loading weather data</td></tr>'; }
+        }
+
+        function displayWeather(weather) {
+            const tbody = document.getElementById('weatherTable');
+            if (!weather || weather.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No weather data found</td></tr>'; return; }
+            tbody.innerHTML = weather.map(w => `<tr><td>${w.id}</td><td>${w.location || 'N/A'}</td><td>${w.forecast_date || 'N/A'}</td><td>${w.temperature_avg || '--'}°C</td><td>${w.rainfall || 0} mm</td><td>${w.humidity || '--'}%</td><td>${w.weather_condition || '--'}</td></tr>`).join('');
+        }
+
+        function filterWeather() {
+            const loc = document.getElementById('filterWeatherLocation').value;
+            displayWeather(allWeather.filter(w => !loc || w.location === loc));
+        }
+
+        async function loadReportData() { await generateSystemReport(); }
+
+        async function generateSystemReport() {
+            try {
+                const stats = await ShambaAPI.getAdminStats();
+                const waterSummary = await ShambaAPI.getFarmerWaterSummary();
+                const cropDist = await ShambaAPI.getCropDistribution();
+                document.getElementById('reportSummary').innerHTML = `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;"><div style="background:#f9fafb; padding:1rem; border-radius:12px;"><strong>Total Farmers:</strong> ${stats.data.total_farmers || 0}<br><strong>Active Farmers:</strong> ${stats.data.active_farmers || 0}<br><strong>Inactive:</strong> ${(stats.data.total_farmers || 0) - (stats.data.active_farmers || 0)}</div><div style="background:#f9fafb; padding:1rem; border-radius:12px;"><strong>Total Schedules:</strong> ${stats.data.total_schedules || 0}<br><strong>Total Water:</strong> ${(stats.data.total_water || 0).toLocaleString()} L<br><strong>Avg per Schedule:</strong> ${stats.data.total_schedules > 0 ? Math.round(stats.data.total_water / stats.data.total_schedules).toLocaleString() : 0} L</div><div style="background:#f9fafb; padding:1rem; border-radius:12px;"><strong>Weather Records:</strong> ${stats.data.total_weather_records || 0}<br><strong>Generated:</strong> ${new Date().toLocaleString()}<br><strong>Status:</strong> <span style="color:#2e7d32;">● Online</span></div></div>`;
+                const topFarmers = waterSummary.success ? waterSummary.data.slice(0, 5) : [];
+                document.getElementById('topFarmersList').innerHTML = `<table style="width:100%"><thead><tr><th>Rank</th><th>Farmer</th><th>Farm Size</th><th>Crop</th><th>Total Water (L)</th><th>Schedules</th></tr></thead><tbody>${topFarmers.map((f, i) => `<tr><td>${i+1}</td><td><strong>${f.full_name || 'N/A'}</strong></td><td>${f.farm_size || 0} acres</td><td>${f.crop_type || 'N/A'}</td><td>${(f.total_water || 0).toLocaleString()}</td><td>${f.schedule_count || 0}</td></tr>`).join('')}${topFarmers.length === 0 ? '<tr><td colspan="6" style="text-align: center;">No data available</td></tr>' : ''}</tbody></table>`;
+                const total = stats.data.total_farmers || 0;
+                document.getElementById('cropDistribution').innerHTML = `<table style="width:100%"><thead><tr><th>Crop</th><th>Farmers</th><th>Percentage</th><th>Visual</th></tr></thead><tbody>${(cropDist.success ? cropDist.data : []).map(c => `<tr><td><strong>${c.crop_type || 'N/A'}</strong></td><td>${c.count}</td><td>${total > 0 ? Math.round(c.count / total * 100) : 0}%</td><td><div style="width:${total > 0 ? (c.count / total * 100) : 0}%; height:20px; background:#2e7d32; border-radius:10px;"></div></td></tr>`).join('')}${(!cropDist.success || cropDist.data.length === 0) ? '<tr><td colspan="4" style="text-align: center;">No data available</td></tr>' : ''}</tbody></table>`;
+            } catch (error) { document.getElementById('reportSummary').innerHTML = '<p style="color: red;">Error loading report data</p>'; }
+        }
+
+        async function viewFarmer(id) {
+            try {
+                const result = await ShambaAPI.getFarmer(id);
+                if (result.success) {
+                    const f = result.data;
+                    const farmerSchedules = allSchedules.filter(s => s.farmer_id === id);
+                    const totalWater = farmerSchedules.reduce((sum, s) => sum + (s.water_amount_liters || 0), 0);
+                    document.getElementById('modalTitle').innerHTML = `<i class="fas fa-user"></i> ${f.full_name || 'Farmer'}`;
+                    document.getElementById('modalContent').innerHTML = `<div><p><strong>📞 Phone:</strong> ${f.phone || 'N/A'}</p><p><strong>📍 Location:</strong> ${f.location || 'N/A'}</p><p><strong>📏 Farm Size:</strong> ${f.farm_size || 0} acres</p><p><strong>🌾 Crop:</strong> ${f.crop_type || 'N/A'}</p><p><strong>🧪 Soil:</strong> ${f.soil_type || 'N/A'}</p><p><strong>📊 Status:</strong> <span class="status-${f.status === 'active' ? 'active' : 'inactive'}">${f.status || 'active'}</span></p><p><strong>📅 Registered:</strong> ${f.registered_date ? new Date(f.registered_date).toLocaleString() : 'N/A'}</p><hr style="margin:1rem 0"><h4>💧 Irrigation Summary</h4><p><strong>Schedules:</strong> ${farmerSchedules.length}</p><p><strong>Total Water:</strong> ${totalWater.toLocaleString()} L</p><p><strong>Average:</strong> ${farmerSchedules.length > 0 ? Math.round(totalWater / farmerSchedules.length).toLocaleString() : 0} L</p></div>`;
+                    document.getElementById('farmerModal').classList.add('active');
+                }
+            } catch (error) { alert('Error loading farmer details'); }
+        }
+
+        function closeModal() { document.getElementById('farmerModal').classList.remove('active'); }
+
+        function exportFarmers() { downloadCSV(convertToCSV(allFarmers), `farmers_${new Date().toISOString().split('T')[0]}.csv`); }
+        function exportSchedules() { downloadCSV(convertToCSV(allSchedules), `schedules_${new Date().toISOString().split('T')[0]}.csv`); }
+        function exportWeather() { downloadCSV(convertToCSV(allWeather), `weather_${new Date().toISOString().split('T')[0]}.csv`); }
+        function exportAllData() { const blob = new Blob([JSON.stringify({ farmers: allFarmers, schedules: allSchedules, weather: allWeather, export_date: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `shamba_all_data_${new Date().toISOString().split('T')[0]}.json`; a.click(); URL.revokeObjectURL(a.href); alert('All data exported!'); }
+        function convertToCSV(data) { if (!data?.length) return ''; const headers = Object.keys(data[0]); const rows = data.map(obj => headers.map(h => { let v = obj[h] || ''; if (typeof v === 'string' && (v.includes(',') || v.includes('"'))) v = `"${v.replace(/"/g, '""')}"`; return v; }).join(',')); return [headers.join(','), ...rows].join('\n'); }
+        function downloadCSV(csv, filename) { const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click(); URL.revokeObjectURL(a.href); }
+
+        window.viewFarmer = viewFarmer; window.closeModal = closeModal; window.exportFarmers = exportFarmers; window.exportSchedules = exportSchedules; window.exportWeather = exportWeather; window.exportAllData = exportAllData; window.generateSystemReport = generateSystemReport; window.loadFarmers = loadFarmers; window.loadSchedules = loadSchedules; window.loadWeather = loadWeather; window.loadReportData = loadReportData;
+    </script>
+</body>
+</html>

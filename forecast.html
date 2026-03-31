@@ -1,0 +1,381 @@
+<!-- forecast.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Forecast - Shamba Irrigation Scheduler</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(46, 125, 50, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4b5563;
+            font-weight: 600;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #2e7d32;
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        .logout-link {
+            color: #dc2626 !important;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .forecast-container {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 2rem;
+        }
+
+        .location-selector {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 24px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(46, 125, 50, 0.2);
+        }
+
+        .location-selector label {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .location-selector select {
+            flex: 1;
+            min-width: 200px;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 14px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .location-selector select:focus {
+            outline: none;
+            border-color: #2e7d32;
+        }
+
+        .btn-refresh {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-refresh:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .weather-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(46, 125, 50, 0.1);
+        }
+
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.15);
+            border-color: #2e7d32;
+        }
+
+        .weather-card .day {
+            font-weight: 700;
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .weather-card i {
+            font-size: 2.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .weather-card .temp {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1f2937;
+        }
+
+        .weather-card .rain, .weather-card .humidity {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 0.25rem;
+        }
+
+        .source-badge {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 16px;
+            font-size: 0.875rem;
+            color: #6b7280;
+            border: 1px solid #e5e7eb;
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, #fef9e3, #fef3c7);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .insight-card h3 {
+            color: #d97706;
+            margin-bottom: 0.5rem;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .forecast-container {
+                padding: 1rem;
+            }
+            .weather-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .nav-links {
+                display: none;
+            }
+            .location-selector {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-refresh {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                <span>Shamba Irrigation Scheduler</span>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="water_schedule.html">Water Schedule</a>
+                <a href="crop_care.html">Crop Care</a>
+                <a href="forecast.html" class="active">Forecast</a>
+                <a href="reports.html">Reports</a>
+                <a href="smart.html">Smart Agriculture</a>
+                <a href="#" id="logoutBtn" class="logout-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1><i class="fas fa-cloud-sun"></i> Weather Forecast</h1>
+        <p>7-day forecast from Kenya Meteorological Department</p>
+    </div>
+
+    <div class="forecast-container">
+        <div class="location-selector">
+            <label><i class="fas fa-map-marker-alt"></i> Select Location:</label>
+            <select id="locationSelect">
+                <option value="Central">Central Ward</option>
+                <option value="Kangari">Kangari</option>
+                <option value="Kiriaini">Kiriaini</option>
+                <option value="Makutano">Makutano</option>
+                <option value="Kiharu">Kiharu</option>
+                <option value="Kandara">Kandara</option>
+            </select>
+            <button id="refreshBtn" class="btn-refresh"><i class="fas fa-sync-alt"></i> Refresh Forecast</button>
+        </div>
+        
+        <div id="weatherGrid" class="weather-grid"></div>
+        
+        <div id="weatherInsight" class="insight-card"></div>
+        
+        <div class="source-badge">
+            <i class="fas fa-cloud-sun-rain"></i> Weather data provided by Kenya Meteorological Department<br>
+            Last updated: <span id="lastUpdated">--</span>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 Shamba Irrigation Scheduler | Weather data from Kenya Meteorological Department</p>
+    </footer>
+
+    <script>
+        const weatherData = {
+            Central: { temps: [24,23,21,25,24,22,23], rain: [0,0,3.2,0,0,2.1,0.5], humidity: [68,70,82,65,67,78,72], wind: [12,10,8,14,11,9,10] },
+            Kangari: { temps: [23,22,20,24,23,21,22], rain: [0.2,0,4.1,0,0.3,2.8,0.8], humidity: [72,73,85,68,70,80,75], wind: [14,12,10,15,13,11,12] },
+            Kiriaini: { temps: [22,21,19,23,22,20,21], rain: [0.5,0.2,5.2,0,0.5,3.5,1.2], humidity: [75,76,88,70,73,82,78], wind: [16,14,12,17,15,13,14] },
+            Makutano: { temps: [25,24,22,26,25,23,24], rain: [0,0,2.1,0,0,1.5,0], humidity: [65,67,78,62,64,72,68], wind: [10,8,7,12,10,9,8] },
+            Kiharu: { temps: [24,23,21,25,24,22,23], rain: [0,0,2.8,0,0,1.8,0.3], humidity: [70,71,80,66,69,75,71], wind: [12,10,9,13,11,10,9] },
+            Kandara: { temps: [22,21,19,23,22,20,21], rain: [0.3,0.1,4.5,0,0.2,2.5,0.9], humidity: [74,75,86,69,72,79,76], wind: [15,13,11,16,14,12,13] }
+        };
+        
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        
+        function getWeatherIcon(rain, temp) {
+            if (rain > 5) return '<i class="fas fa-cloud-showers-heavy" style="color: #3b82f6;"></i>';
+            if (rain > 2) return '<i class="fas fa-cloud-rain" style="color: #60a5fa;"></i>';
+            if (rain > 0) return '<i class="fas fa-cloud-drizzle" style="color: #94a3b8;"></i>';
+            if (temp > 28) return '<i class="fas fa-sun" style="color: #f59e0b;"></i>';
+            if (temp > 22) return '<i class="fas fa-cloud-sun" style="color: #fbbf24;"></i>';
+            return '<i class="fas fa-cloud" style="color: #9ca3af;"></i>';
+        }
+        
+        function getWeatherAdvice(rain, temp, humidity) {
+            if (rain > 5) return "Heavy rain expected. Postpone irrigation and ensure proper drainage.";
+            if (rain > 2) return "Light rain expected. Reduce irrigation by 50% today.";
+            if (rain > 0) return "Drizzle expected. Slight reduction in irrigation needed.";
+            if (temp > 28) return "High temperature expected. Water in early morning to reduce evaporation.";
+            if (humidity > 80) return "High humidity. Risk of fungal diseases. Ensure good air circulation.";
+            return "Optimal weather conditions. Follow your irrigation schedule.";
+        }
+        
+        function updateForecast() {
+            const loc = document.getElementById('locationSelect').value;
+            const data = weatherData[loc];
+            
+            document.getElementById('weatherGrid').innerHTML = days.map((d, i) => `
+                <div class="weather-card">
+                    <div class="day">${d}</div>
+                    ${getWeatherIcon(data.rain[i], data.temps[i])}
+                    <div class="temp">${data.temps[i]}°C</div>
+                    <div class="rain"><i class="fas fa-tint"></i> ${data.rain[i]} mm</div>
+                    <div class="humidity"><i class="fas fa-wind"></i> ${data.humidity[i]}%</div>
+                </div>
+            `).join('');
+            
+            const today = data.rain[0];
+            const todayTemp = data.temps[0];
+            const todayHumidity = data.humidity[0];
+            const totalRain = data.rain.reduce((a, b) => a + b, 0);
+            const avgTemp = Math.round(data.temps.reduce((a, b) => a + b, 0) / 7);
+            
+            document.getElementById('weatherInsight').innerHTML = `
+                <h3><i class="fas fa-lightbulb"></i> Weather Insights</h3>
+                <p><strong>Today's Outlook:</strong> ${getWeatherAdvice(today, todayTemp, todayHumidity)}</p>
+                <p><strong>Weekly Summary:</strong> Total rainfall: ${totalRain.toFixed(1)} mm | Average temperature: ${avgTemp}°C</p>
+                <p><strong>Irrigation Recommendation:</strong> ${totalRain > 15 ? 'Significant rainfall expected. You can skip irrigation for 2-3 days.' : (totalRain > 5 ? 'Some rainfall expected. Adjust irrigation accordingly.' : 'Limited rainfall expected. Follow your irrigation schedule closely.')}</p>
+            `;
+            
+            document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+        }
+        
+        document.getElementById('refreshBtn').addEventListener('click', updateForecast);
+        document.getElementById('locationSelect').addEventListener('change', updateForecast);
+        updateForecast();
+        
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('currentFarmer');
+            window.location.href = 'index.html';
+        });
+        
+        const currentFarmer = JSON.parse(localStorage.getItem('currentFarmer'));
+        if (!currentFarmer) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!-- crop_care.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Care - Shamba Irrigation Scheduler</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(46, 125, 50, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4b5563;
+            font-weight: 600;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #2e7d32;
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        .logout-link {
+            color: #dc2626 !important;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .crop-container {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 2rem;
+        }
+
+        .crop-section {
+            background: white;
+            border-radius: 28px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+
+        .crop-section:hover {
+            transform: translateY(-5px);
+        }
+
+        .crop-header {
+            padding: 1.25rem 1.5rem;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+        }
+
+        .crop-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .crop-content {
+            padding: 1.5rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .info-card {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 16px;
+            border-left: 4px solid #2e7d32;
+        }
+
+        .info-card h4 {
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        h3 {
+            color: #2e7d32;
+            margin: 1.25rem 0 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+            margin-bottom: 1rem;
+        }
+
+        ul li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: #4b5563;
+        }
+
+        ul li:before {
+            content: "✓";
+            color: #2e7d32;
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            background: #f9fafb;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #2e7d32;
+            color: white;
+            padding: 0.75rem;
+            text-align: left;
+        }
+
+        td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .crop-container {
+                padding: 1rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                <span>Shamba Irrigation Scheduler</span>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="water_schedule.html">Water Schedule</a>
+                <a href="crop_care.html" class="active">Crop Care</a>
+                <a href="forecast.html">Forecast</a>
+                <a href="reports.html">Reports</a>
+                <a href="smart.html">Smart Agriculture</a>
+                <a href="#" id="logoutBtn" class="logout-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1><i class="fas fa-leaf"></i> Complete Crop Care Guide</h1>
+        <p>Essential information for healthy, productive crops</p>
+    </div>
+
+    <div class="crop-container">
+        <!-- Maize -->
+        <div class="crop-section">
+            <div class="crop-header">
+                <h2><i class="fas fa-seedling"></i> Maize (Mahindi)</h2>
+            </div>
+            <div class="crop-content">
+                <div class="info-grid">
+                    <div class="info-card"><h4><i class="fas fa-chart-line"></i> Overview</h4><p>Maize requires consistent moisture throughout growth. Critical periods: tasseling and silking stages.</p></div>
+                    <div class="info-card"><h4><i class="fas fa-clock"></i> Quick Facts</h4><p>Growing Period: 90-120 days<br>Optimal Temp: 24-30°C<br>Root Depth: 60-100cm</p></div>
+                    <div class="info-card"><h4><i class="fas fa-flask"></i> Soil Requirements</h4><p>pH: 5.5-7.0<br>Well-drained loam<br>High organic matter content</p></div>
+                </div>
+                <h3><i class="fas fa-tint"></i> Irrigation Tips</h3>
+                <ul>
+                    <li>Water deeply but infrequently to encourage deep root growth</li>
+                    <li>Critical watering: tasseling and silking stages (60-70 days after planting)</li>
+                    <li>Apply organic mulch to conserve soil moisture and suppress weeds</li>
+                    <li>Avoid waterlogging - ensure proper drainage</li>
+                    <li>Reduce irrigation 2-3 weeks before harvest</li>
+                </ul>
+                <h3><i class="fas fa-flask"></i> Fertilizer Schedule</h3>
+                <table>
+                    <thead><tr><th>Stage</th><th>Fertilizer</th><th>Amount per Acre</th><th>Application Method</th></tr></thead>
+                    <tbody>
+                        <tr><td>At Planting</td><td>DAP (18-46-0)</td><td>100-150 kg</td><td>Place 5cm below seed</td></tr>
+                        <tr><td>Knee Height (30 days)</td><td>CAN (27% N)</td><td>100-150 kg</td><td>Top dress, side-dress</td></tr>
+                        <tr><td>Tasseling (60 days)</td><td>NPK 20:10:10</td><td>50-75 kg</td><td>Side-dress during rain</td></tr>
+                    </tbody>
+                </table>
+                <h3><i class="fas fa-bug"></i> Pest & Disease Management</h3>
+                <ul>
+                    <li><strong>Fall Armyworm:</strong> Monitor regularly, use biopesticides, early planting</li>
+                    <li><strong>Stalk Borer:</strong> Crop rotation, destroy crop residues</li>
+                    <li><strong>Maize Lethal Necrosis:</strong> Use certified seeds, rogue infected plants</li>
+                    <li><strong>Rust:</strong> Plant resistant varieties, fungicide application</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Beans -->
+        <div class="crop-section">
+            <div class="crop-header">
+                <h2><i class="fas fa-seedling"></i> Beans (Maharagwe)</h2>
+            </div>
+            <div class="crop-content">
+                <div class="info-grid">
+                    <div class="info-card"><h4><i class="fas fa-chart-line"></i> Overview</h4><p>Nitrogen-fixing legume. Sensitive to water stress during flowering and pod formation.</p></div>
+                    <div class="info-card"><h4><i class="fas fa-clock"></i> Quick Facts</h4><p>Growing Period: 70-90 days<br>Optimal Temp: 18-24°C<br>Root Depth: 40-60cm</p></div>
+                    <div class="info-card"><h4><i class="fas fa-flask"></i> Soil Requirements</h4><p>pH: 6.0-7.5<br>Well-drained, fertile loam<br>Avoid waterlogged soils</p></div>
+                </div>
+                <h3><i class="fas fa-tint"></i> Irrigation Tips</h3>
+                <ul>
+                    <li>Avoid overhead watering to prevent fungal diseases</li>
+                    <li>Maintain consistent soil moisture during flowering and pod formation</li>
+                    <li>Use drip irrigation for best results and water efficiency</li>
+                    <li>Reduce irrigation as pods mature to prevent splitting</li>
+                    <li>Mulch to maintain soil moisture and temperature</li>
+                </ul>
+                <h3><i class="fas fa-flask"></i> Fertilizer Schedule</h3>
+                <table>
+                    <thead><tr><th>Stage</th><th>Fertilizer</th><th>Amount per Acre</th><th>Application Method</th></tr></thead>
+                    <tbody>
+                        <tr><td>At Planting</td><td>DAP (18-46-0)</td><td>100-150 kg</td><td>Mix with soil, avoid seed contact</td></tr>
+                        <tr><td>Flowering (35 days)</td><td>CAN (27% N)</td><td>50-75 kg</td><td>Light top dressing if needed</td></tr>
+                        <tr><td>Note</td><td colspan="3">Beans fix nitrogen - avoid excessive nitrogen fertilizer</td></tr>
+                    </tbody>
+                </table>
+                <h3><i class="fas fa-bug"></i> Pest & Disease Management</h3>
+                <ul>
+                    <li><strong>Aphids:</strong> Neem oil spray, introduce ladybugs</li>
+                    <li><strong>Bean Fly:</strong> Early planting, intercropping with maize</li>
+                    <li><strong>Root Rot:</strong> Ensure proper drainage, crop rotation</li>
+                    <li><strong>Anthracnose:</strong> Use certified seeds, fungicide spray</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Tea -->
+        <div class="crop-section">
+            <div class="crop-header">
+                <h2><i class="fas fa-seedling"></i> Tea (Chai)</h2>
+            </div>
+            <div class="crop-content">
+                <div class="info-grid">
+                    <div class="info-card"><h4><i class="fas fa-chart-line"></i> Overview</h4><p>Perennial crop requiring well-distributed rainfall and acidic soil conditions.</p></div>
+                    <div class="info-card"><h4><i class="fas fa-clock"></i> Quick Facts</h4><p>Perennial crop<br>Optimal Temp: 18-25°C<br>Root Depth: 100-150cm</p></div>
+                    <div class="info-card"><h4><i class="fas fa-flask"></i> Soil Requirements</h4><p>pH: 4.5-5.5 (acidic)<br>Deep, well-drained, rich in organic matter</p></div>
+                </div>
+                <h3><i class="fas fa-tint"></i> Irrigation Tips</h3>
+                <ul>
+                    <li>Maintain acidic soil pH through proper mulching and fertilization</li>
+                    <li>Provide shade for young plants to prevent heat stress</li>
+                    <li>Prune regularly to maintain productive plucking table</li>
+                    <li>Apply organic mulch to conserve moisture and suppress weeds</li>
+                    <li>Ensure consistent soil moisture for tender leaf production</li>
+                </ul>
+                <h3><i class="fas fa-flask"></i> Fertilizer Schedule</h3>
+                <table>
+                    <thead><tr><th>Stage</th><th>Fertilizer</th><th>Amount per Acre</th><th>Application Method</th></tr></thead>
+                    <tbody>
+                        <tr><td>After Pruning</td><td>NPK 20:10:10</td><td>200-300 kg</td><td>Broadcast, incorporate into soil</td></tr>
+                        <tr><td>Between Flushes</td><td>CAN (27% N)</td><td>100-150 kg</td><td>Side-dress after plucking</td></tr>
+                        <tr><td>Annually</td><td>Farmyard Manure</td><td>5-10 tons</td><td>Apply during rainy season</td></tr>
+                    </tbody>
+                </table>
+                <h3><i class="fas fa-bug"></i> Pest & Disease Management</h3>
+                <ul>
+                    <li><strong>Blister Blight:</strong> Copper fungicides, prune affected shoots</li>
+                    <li><strong>Red Spider Mites:</strong> Monitor during dry periods, acaricide spray</li>
+                    <li><strong>Tea Mosquito Bug:</strong> Shade management, prune infested branches</li>
+                    <li><strong>Root Rot:</strong> Ensure proper drainage, avoid waterlogging</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 Shamba Irrigation Scheduler | Powered by KMD Weather Data & FAO-56 Calculations</p>
+    </footer>
+
+    <script>
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('currentFarmer');
+            window.location.href = 'index.html';
+        });
+        
+        const currentFarmer = JSON.parse(localStorage.getItem('currentFarmer'));
+        if (!currentFarmer) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

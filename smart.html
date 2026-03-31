@@ -1,0 +1,443 @@
+<!-- smart.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Agriculture - Shamba Irrigation Scheduler</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: #1f2937;
+        }
+
+        .navbar {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(46, 125, 50, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo i {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-size: 2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #4b5563;
+            font-weight: 600;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: #2e7d32;
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        .logout-link {
+            color: #dc2626 !important;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .smart-container {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+            padding: 2rem;
+        }
+
+        .partner-section, .iot-section, .recommendations-section, .devices-section {
+            background: white;
+            border-radius: 28px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(46, 125, 50, 0.1);
+        }
+
+        h2 {
+            color: #2e7d32;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.4rem;
+        }
+
+        .partner-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .partner-card {
+            background: linear-gradient(135deg, #f9fafb, #ffffff);
+            padding: 1.5rem;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #e5e7eb;
+        }
+
+        .partner-card:hover {
+            transform: translateY(-5px);
+            border-color: #2e7d32;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .partner-card i {
+            font-size: 2.5rem;
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sensor-card {
+            background: linear-gradient(135deg, #f9fafb, #ffffff);
+            padding: 1.25rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s;
+        }
+
+        .sensor-card:hover {
+            border-color: #2e7d32;
+        }
+
+        .sensor-card i {
+            font-size: 2rem;
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        .sensor-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2e7d32;
+        }
+
+        .alert-area {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 16px;
+            background: #fef9e3;
+            border-left: 4px solid #f59e0b;
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-area.show {
+            display: flex;
+        }
+
+        .alert-area i {
+            font-size: 1.25rem;
+            color: #f59e0b;
+        }
+
+        .recommendation-list {
+            background: #f9fafb;
+            padding: 1.5rem;
+            border-radius: 20px;
+        }
+
+        .recommendation-list p {
+            margin: 0.75rem 0;
+            padding-left: 1rem;
+            border-left: 3px solid #2e7d32;
+            color: #4b5563;
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .device-card {
+            background: linear-gradient(135deg, #f9fafb, #ffffff);
+            padding: 1.25rem;
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #e5e7eb;
+        }
+
+        .device-card i {
+            font-size: 2rem;
+            color: #2e7d32;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-active {
+            color: #2e7d32;
+            font-weight: 600;
+        }
+
+        .status-offline {
+            color: #dc2626;
+            font-weight: 600;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #1f2937, #111827);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .smart-container {
+                padding: 1rem;
+            }
+            .nav-links {
+                display: none;
+            }
+            .sensor-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .partner-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-seedling"></i>
+                <span>Shamba Irrigation Scheduler</span>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="water_schedule.html">Water Schedule</a>
+                <a href="crop_care.html">Crop Care</a>
+                <a href="forecast.html">Forecast</a>
+                <a href="reports.html">Reports</a>
+                <a href="smart.html" class="active">Smart Agriculture</a>
+                <a href="#" id="logoutBtn" class="logout-link">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1><i class="fas fa-microchip"></i> Smart Agriculture Platform</h1>
+        <p>Powered by IoT sensors and AI-driven recommendations for precision farming</p>
+    </div>
+
+    <div class="smart-container">
+        <div class="partner-section">
+            <h2><i class="fas fa-handshake"></i> Our Technology Partners</h2>
+            <div class="partner-grid">
+                <div class="partner-card"><i class="fas fa-cloud-sun-rain"></i><h3>Kenya Met</h3><p>Weather Intelligence</p></div>
+                <div class="partner-card"><i class="fas fa-microchip"></i><h3>AgriSense</h3><p>IoT Soil Sensors</p></div>
+                <div class="partner-card"><i class="fas fa-chart-line"></i><h3>AgriTech</h3><p>Data Analytics</p></div>
+                <div class="partner-card"><i class="fas fa-satellite"></i><h3>EOS Data</h3><p>Satellite Imagery</p></div>
+                <div class="partner-card"><i class="fas fa-brain"></i><h3>AI Analytics</h3><p>Predictive Models</p></div>
+            </div>
+        </div>
+
+        <div class="iot-section">
+            <h2><i class="fas fa-microchip"></i> Live IoT Sensor Data</h2>
+            <div class="sensor-grid">
+                <div class="sensor-card"><i class="fas fa-tint"></i><div class="sensor-value" id="soilMoisture">--%</div><div>Soil Moisture</div><small>Optimal: 40-70%</small></div>
+                <div class="sensor-card"><i class="fas fa-temperature-high"></i><div class="sensor-value" id="soilTemp">--°C</div><div>Soil Temperature</div><small>Optimal: 20-28°C</small></div>
+                <div class="sensor-card"><i class="fas fa-leaf"></i><div class="sensor-value" id="humidity">--%</div><div>Air Humidity</div><small>Optimal: 50-80%</small></div>
+                <div class="sensor-card"><i class="fas fa-wind"></i><div class="sensor-value" id="windSpeed">-- km/h</div><div>Wind Speed</div><small>Low risk: &lt;20 km/h</small></div>
+                <div class="sensor-card"><i class="fas fa-sun"></i><div class="sensor-value" id="light">-- lux</div><div>Light Intensity</div><small>Optimal: &gt;5000 lux</small></div>
+                <div class="sensor-card"><i class="fas fa-charging-station"></i><div class="sensor-value" id="battery">--%</div><div>Battery Level</div><small>Good: &gt;30%</small></div>
+            </div>
+            <div class="alert-area" id="alertArea">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="alertMessage"></span>
+            </div>
+        </div>
+
+        <div class="recommendations-section">
+            <h2><i class="fas fa-robot"></i> AI-Powered Recommendations</h2>
+            <div class="recommendation-list" id="recommendationsList">
+                <p>Loading real-time recommendations based on sensor data...</p>
+            </div>
+        </div>
+
+        <div class="devices-section">
+            <h2><i class="fas fa-plug"></i> Connected Smart Devices</h2>
+            <div class="device-grid">
+                <div class="device-card"><i class="fas fa-tint"></i><h3>Smart Valve</h3><p>Status: <span class="status-active">Online</span></p><small>Last active: Now</small></div>
+                <div class="device-card"><i class="fas fa-microchip"></i><h3>Soil Node 1</h3><p>Status: <span class="status-active">Online</span></p><small>Last reading: Now</small></div>
+                <div class="device-card"><i class="fas fa-microchip"></i><h3>Soil Node 2</h3><p>Status: <span class="status-active">Online</span></p><small>Last reading: Now</small></div>
+                <div class="device-card"><i class="fas fa-water"></i><h3>Flow Meter</h3><p>Status: <span class="status-active">Active</span></p><small>Flow rate: 12 L/min</small></div>
+                <div class="device-card"><i class="fas fa-temperature-low"></i><h3>Weather Station</h3><p>Status: <span class="status-active">Online</span></p><small>Data sync: Real-time</small></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2024 Shamba Irrigation Scheduler | Partners: Kenya Met, AgriSense, AgriTech, EOS Data</p>
+    </footer>
+
+    <script>
+        let sensorInterval;
+        
+        function generateSensorData() {
+            return {
+                moisture: Math.round(35 + Math.random() * 45),
+                soilTemp: Math.round(20 + Math.random() * 12),
+                humidity: Math.round(55 + Math.random() * 30),
+                wind: Math.round(3 + Math.random() * 15),
+                light: Math.round(200 + Math.random() * 1800),
+                battery: Math.round(75 + Math.random() * 20)
+            };
+        }
+        
+        function getRecommendations(sensors) {
+            const recommendations = [];
+            
+            if (sensors.moisture < 35) {
+                recommendations.push("🌱 Soil moisture is critically low. Recommended to irrigate within the next 12 hours.");
+            } else if (sensors.moisture < 45) {
+                recommendations.push("💧 Soil moisture is below optimal. Consider irrigating within 24 hours.");
+            } else if (sensors.moisture > 75) {
+                recommendations.push("⚠️ Soil moisture is high. Skip irrigation for 2-3 days to prevent waterlogging.");
+            } else {
+                recommendations.push("✅ Soil moisture is optimal. Maintain current irrigation schedule.");
+            }
+            
+            if (sensors.soilTemp > 32) {
+                recommendations.push("🔥 High soil temperature detected. Water in early morning to cool the soil and reduce evaporation.");
+            } else if (sensors.soilTemp > 28) {
+                recommendations.push("☀️ Elevated soil temperature. Consider mulching to retain moisture and regulate temperature.");
+            }
+            
+            if (sensors.humidity > 85) {
+                recommendations.push("🌧️ Very high humidity. Risk of fungal diseases. Ensure good air circulation between plants.");
+            } else if (sensors.humidity < 40) {
+                recommendations.push("💨 Low humidity. Plants may experience water stress. Increase irrigation frequency slightly.");
+            }
+            
+            if (sensors.wind > 15) {
+                recommendations.push("💨 Strong winds detected. Avoid overhead irrigation to prevent water drift and evaporation losses.");
+            }
+            
+            if (sensors.light < 3000) {
+                recommendations.push("☁️ Low light conditions. Plants may be dormant; reduce irrigation accordingly.");
+            }
+            
+            recommendations.push("📊 Based on historical data, your crop is performing within expected parameters.");
+            recommendations.push("🤖 AI suggests applying organic mulch to conserve moisture by up to 30%.");
+            
+            return recommendations;
+        }
+        
+        function updateSensors() {
+            const sensors = generateSensorData();
+            
+            document.getElementById('soilMoisture').textContent = sensors.moisture + '%';
+            document.getElementById('soilTemp').textContent = sensors.soilTemp + '°C';
+            document.getElementById('humidity').textContent = sensors.humidity + '%';
+            document.getElementById('windSpeed').textContent = sensors.wind + ' km/h';
+            document.getElementById('light').textContent = sensors.light + ' lux';
+            document.getElementById('battery').textContent = sensors.battery + '%';
+            
+            const alertArea = document.getElementById('alertArea');
+            const alertMessage = document.getElementById('alertMessage');
+            
+            if (sensors.moisture < 35) {
+                alertMessage.innerHTML = '⚠️ CRITICAL ALERT: Soil moisture is very low! Immediate irrigation recommended.';
+                alertArea.classList.add('show');
+            } else if (sensors.moisture < 45) {
+                alertMessage.innerHTML = '⚠️ ALERT: Soil moisture is low. Consider irrigating soon.';
+                alertArea.classList.add('show');
+            } else if (sensors.moisture > 75) {
+                alertMessage.innerHTML = 'ℹ️ NOTICE: High soil moisture. Skip irrigation to prevent waterlogging.';
+                alertArea.classList.add('show');
+            } else {
+                alertArea.classList.remove('show');
+            }
+            
+            const recommendations = getRecommendations(sensors);
+            document.getElementById('recommendationsList').innerHTML = recommendations.map(r => `<p>${r}</p>`).join('');
+        }
+        
+        sensorInterval = setInterval(updateSensors, 30000);
+        updateSensors();
+        
+        document.getElementById('logoutBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            clearInterval(sensorInterval);
+            localStorage.removeItem('currentFarmer');
+            window.location.href = 'index.html';
+        });
+        
+        const currentFarmer = JSON.parse(localStorage.getItem('currentFarmer'));
+        if (!currentFarmer) {
+            clearInterval(sensorInterval);
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
